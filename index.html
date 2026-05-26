@@ -70,7 +70,6 @@
             border-radius: 0;
             text-align: center;
         }
-        .input-minimal:focus { border-bottom-color: #4f46e5; }
         .text-left-input { text-align: left !important; }
 
         /* === PRINT STYLES === */
@@ -89,7 +88,7 @@
                 display: block !important; 
             }
             
-            .no-print, #tab-nav, #settings-modal, #payment-modal, #mandap-modal, #toast, #btn-install, .fab-button, .gst-toggle-container, .payment-input-area, .row-actions, #add-buttons-container, #edit-mode-bar, .bg-gradient-to-r, .edit-btn-print, #new-item-input-row { display: none !important; }
+            .no-print, #tab-nav, #settings-modal, #payment-modal, #mandap-modal, #toast, #btn-install, .fab-button, .gst-toggle-container, .discount-toggle-container, .payment-input-area, .row-actions, #add-buttons-container, #edit-mode-bar, .bg-gradient-to-r, .edit-btn-print, #new-item-input-row { display: none !important; }
             
             #main-container { box-shadow: none !important; border: none !important; margin: 0 !important; width: 100% !important; max-width: 100% !important; padding: 0 !important; background: transparent !important; border-radius: 0 !important; }
             #view-new-bill { padding-bottom: 0 !important; display: block !important; }
@@ -133,35 +132,22 @@
             
             #p-cust-name-display, #p-cust-phone-display { border: none !important; border-bottom: none !important; text-decoration: none !important; }
             
-            /* Mandap Suffixes in Print - FIXED: Shifted Left for Alignment */
+            /* Mandap Suffixes in Print */
             .mandap-qty-wrapper, .mandap-rate-wrapper {
                 display: flex !important;
                 align-items: center !important;
                 justify-content: center !important;
                 width: 100% !important;
-                /* SHIFT LEFT APPLIED HERE */
                 transform: translateX(-9px) !important; 
             }
             .mandap-qty-wrapper input, .mandap-rate-wrapper input {
-                width: 4rem !important; /* Constrain width so it doesn't push right */
+                width: 4rem !important; 
                 flex: 0 0 auto !important;
-                text-align: right !important; /* Align number against the suffix */
+                text-align: right !important; 
                 margin-right: 2px !important;
             }
-            .mandap-qty-wrapper::after { 
-                content: 'Sq.ft'; 
-                color: black !important; 
-                font-size: 9pt;
-                font-weight: bold;
-                white-space: nowrap;
-            }
-            .mandap-rate-wrapper::after { 
-                content: '/sq.ft'; 
-                color: black !important; 
-                font-size: 9pt;
-                font-weight: bold;
-                white-space: nowrap;
-            }
+            .mandap-qty-wrapper::after { content: 'Sq.ft'; color: black !important; font-size: 9pt; font-weight: bold; white-space: nowrap; }
+            .mandap-rate-wrapper::after { content: '/sq.ft'; color: black !important; font-size: 9pt; font-weight: bold; white-space: nowrap; }
 
             /* Tables */
             table { width: 100% !important; border-collapse: collapse; margin-top: 2px; }
@@ -289,10 +275,11 @@
         </div>
 
         <div id="tab-nav" class="px-4 mb-6 no-print">
-            <div class="bg-white p-1.5 rounded-xl shadow-sm border border-gray-100 flex gap-1">
-                <button onclick="switchTab('new')" id="tab-new" class="flex-1 py-2.5 rounded-lg text-sm font-bold transition-all duration-300 flex items-center justify-center gap-2 bg-primary text-white shadow-md"><i class="fas fa-file-invoice"></i> New Bill</button>
-                <button onclick="switchTab('calc')" id="tab-calc" class="flex-1 py-2.5 rounded-lg text-sm font-medium text-gray-500 hover:bg-gray-50 transition-all duration-300 flex items-center justify-center gap-2"><i class="fas fa-calculator"></i> Pipe Calc</button>
-                <button onclick="switchTab('search')" id="tab-search" class="flex-1 py-2.5 rounded-lg text-sm font-medium text-gray-500 hover:bg-gray-50 transition-all duration-300 flex items-center justify-center gap-2"><i class="fas fa-search"></i> Search History</button>
+            <div class="bg-white p-1.5 rounded-xl shadow-sm border border-gray-100 flex gap-1 flex-wrap md:flex-nowrap">
+                <button onclick="switchTab('new')" id="tab-new" class="flex-1 py-2.5 rounded-lg text-sm font-bold transition-all duration-300 flex items-center justify-center gap-2 bg-primary text-white shadow-md w-1/2 md:w-auto"><i class="fas fa-file-invoice"></i> New Bill</button>
+                <button onclick="switchTab('calc')" id="tab-calc" class="flex-1 py-2.5 rounded-lg text-sm font-medium text-gray-500 hover:bg-gray-50 transition-all duration-300 flex items-center justify-center gap-2 w-1/2 md:w-auto"><i class="fas fa-calculator"></i> Calc</button>
+                <button onclick="switchTab('tasks')" id="tab-tasks" class="flex-1 py-2.5 rounded-lg text-sm font-medium text-gray-500 hover:bg-gray-50 transition-all duration-300 flex items-center justify-center gap-2 w-1/2 md:w-auto"><i class="fas fa-tasks"></i> Tasks</button>
+                <button onclick="switchTab('search')" id="tab-search" class="flex-1 py-2.5 rounded-lg text-sm font-medium text-gray-500 hover:bg-gray-50 transition-all duration-300 flex items-center justify-center gap-2 w-1/2 md:w-auto"><i class="fas fa-search"></i> History</button>
             </div>
         </div>
 
@@ -393,20 +380,15 @@
                         
                         <div id="add-buttons-container" class="mt-3 flex flex-col gap-2 no-print">
                             <div class="relative" id="new-item-input-row">
-    <div class="flex gap-2 items-center">
-        <div class="relative flex-grow min-w-[120px]">
-            <input type="text" id="new-item-name" placeholder="Item Name" class="w-full p-3 bg-white border border-gray-200 rounded-xl outline-none text-sm font-medium focus:ring-2 focus:ring-primary/20">
-            <div id="suggestion-list" class="hidden"></div>
-        </div>
-        
-        <input type="text" id="new-item-price" inputmode="decimal" placeholder="Rate" class="w-16 sm:w-20 p-3 bg-white border border-gray-200 rounded-xl outline-none text-sm font-medium text-center focus:ring-2 focus:ring-primary/20">
-        
-        <button onclick="addNewItem()" class="w-11 h-11 flex-shrink-0 bg-gray-100 border border-gray-200 rounded-xl text-gray-600 hover:bg-gray-200 flex items-center justify-center">
-            <i class="fas fa-plus"></i>
-        </button>
-    </div>
-</div>
-                            
+                                <div class="flex gap-2 items-center">
+                                    <div class="relative flex-grow min-w-[120px]">
+                                        <input type="text" id="new-item-name" placeholder="Item Name" class="w-full p-3 bg-white border border-gray-200 rounded-xl outline-none text-sm font-medium focus:ring-2 focus:ring-primary/20">
+                                        <div id="suggestion-list" class="hidden"></div>
+                                    </div>
+                                    <input type="text" id="new-item-price" inputmode="decimal" placeholder="Rate" class="w-16 sm:w-20 p-3 bg-white border border-gray-200 rounded-xl outline-none text-sm font-medium text-center focus:ring-2 focus:ring-primary/20">
+                                    <button onclick="addNewItem()" class="w-11 h-11 flex-shrink-0 bg-gray-100 border border-gray-200 rounded-xl text-gray-600 hover:bg-gray-200 flex items-center justify-center"><i class="fas fa-plus"></i></button>
+                                </div>
+                            </div>
                             <button onclick="openMandapModal()" class="w-full py-3 bg-blue-50 border-2 border-dashed border-blue-200 rounded-xl text-blue-600 font-bold hover:bg-blue-100 hover:border-blue-300 transition-all flex items-center justify-center gap-2">
                                 <i class="fas fa-dungeon"></i> Add Mandap / Stage
                             </button>
@@ -416,10 +398,37 @@
                     <div class="totals-section">
                         <div class="w-full md:w-2/3 ml-auto">
                             <div class="flex justify-between items-center mb-2 pb-2 border-b border-gray-100"><span class="text-gray-500 font-medium text-xs">Subtotal</span><span class="text-base font-bold text-gray-800">₹ <span id="subtotal">0</span></span></div>
-                            <div class="no-print gst-toggle-container mb-2 flex justify-end"><label class="inline-flex items-center cursor-pointer"><input type="checkbox" id="gst-toggle" class="sr-only peer" onchange="recalcGrandTotalsOnly()"><div class="relative w-9 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary"></div><span class="ms-2 text-xs font-medium text-gray-900">GST (18%)</span></label></div>
-                            <div id="tax-rows" class="space-y-1 mb-2 hidden"><div class="flex justify-between text-xs text-gray-500"><span>CGST (9%)</span><span>+ ₹ <span id="cgst-amt">0</span></span></div><div class="flex justify-between text-xs text-gray-500"><span>SGST (9%)</span><span>+ ₹ <span id="sgst-amt">0</span></span></div></div>
+                            
+                            <div class="no-print gst-toggle-container mb-2 flex justify-end">
+                                <label class="inline-flex items-center cursor-pointer">
+                                    <input type="checkbox" id="gst-toggle" class="sr-only peer" onchange="recalcGrandTotalsOnly()">
+                                    <div class="relative w-9 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary"></div>
+                                    <span class="ms-2 text-xs font-medium text-gray-900">GST (18%)</span>
+                                </label>
+                            </div>
+                            <div id="tax-rows" class="space-y-1 mb-2 hidden">
+                                <div class="flex justify-between text-xs text-gray-500"><span>CGST (9%)</span><span>+ ₹ <span id="cgst-amt">0</span></span></div>
+                                <div class="flex justify-between text-xs text-gray-500"><span>SGST (9%)</span><span>+ ₹ <span id="sgst-amt">0</span></span></div>
+                            </div>
+
+                            <div class="no-print discount-toggle-container mb-2 flex justify-end">
+                                <label class="inline-flex items-center cursor-pointer">
+                                    <input type="checkbox" id="discount-toggle" class="sr-only peer" onchange="toggleDiscountUI()">
+                                    <div class="relative w-9 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-secondary"></div>
+                                    <span class="ms-2 text-xs font-medium text-gray-900">Discount (₹)</span>
+                                </label>
+                            </div>
+                            <div id="discount-row" class="flex justify-between items-center mb-2 hidden no-print">
+                                <span class="text-xs font-bold text-gray-500 uppercase">Discount Amt</span>
+                                <input type="number" id="discount-amount" placeholder="0" oninput="recalcGrandTotalsOnly()" class="w-24 text-right border-b-2 border-gray-200 focus:border-secondary bg-transparent outline-none font-bold text-gray-700">
+                            </div>
+                            <div class="flex justify-between text-xs text-gray-500 show-print hide-print" id="print-discount-row"><span>Discount</span><span>- ₹ <span id="print-discount-amt">0</span></span></div>
+
                             <div class="bg-primary/5 rounded-xl p-3 flex justify-between items-center border border-primary/10 totals-final"><span class="text-primary font-bold uppercase tracking-wider text-xs">Grand Total</span><span class="text-xl font-bold text-primary">₹ <span id="final-total">0</span></span></div>
-                            <div class="payment-input-area mt-4 border-t border-dashed border-gray-300 pt-3 no-print"><div class="flex justify-between items-center mb-2"><span class="text-xs font-bold text-gray-500 uppercase">Advance / Paid</span><input type="number" id="paid-amount" placeholder="0" oninput="recalcTotals()" class="w-24 text-right border-b-2 border-gray-200 focus:border-green-500 bg-transparent outline-none font-bold text-green-600"></div><div class="flex justify-between items-center"><span class="text-xs font-bold text-red-400 uppercase">Balance Due</span><span class="text-lg font-bold text-red-500">₹ <span id="balance-due">0</span></span></div></div>
+                            <div class="payment-input-area mt-4 border-t border-dashed border-gray-300 pt-3 no-print">
+                                <div class="flex justify-between items-center mb-2"><span class="text-xs font-bold text-gray-500 uppercase">Advance / Paid</span><input type="number" id="paid-amount" placeholder="0" oninput="recalcTotals()" class="w-24 text-right border-b-2 border-gray-200 focus:border-green-500 bg-transparent outline-none font-bold text-green-600"></div>
+                                <div class="flex justify-between items-center"><span class="text-xs font-bold text-red-400 uppercase">Balance Due</span><span class="text-lg font-bold text-red-500">₹ <span id="balance-due">0</span></span></div>
+                            </div>
                             <div class="print-balance show-print hide-on-quotation"><div class="flex justify-between w-full text-sm"><span>Paid Amount:</span><span>₹ <span id="print-paid">0</span></span></div><div class="flex justify-between w-full text-sm mt-1 border-t border-black pt-1"><span>Balance Due:</span><span>₹ <span id="print-balance">0</span></span></div></div>
                         </div>
                     </div>
@@ -448,11 +457,29 @@
             </div>
         </div>
 
+        <div id="view-tasks" class="flex-grow hidden px-4 pb-24 animate-fade-in w-full max-w-4xl mx-auto">
+            <div class="bg-white p-4 rounded-2xl shadow-lg mb-6 border border-gray-100">
+                <h3 class="text-lg font-bold text-gray-800 mb-4 flex items-center gap-2"><i class="fas fa-clipboard-list text-secondary"></i> Add New Task / Reminder</h3>
+                <div class="flex gap-2">
+                    <input type="text" id="new-task-desc" class="flex-1 px-4 py-3 bg-gray-50 rounded-xl outline-none focus:bg-white focus:ring-2 focus:ring-secondary/20 text-sm font-medium" placeholder="E.g. Collect pending ₹5000 from Rahul...">
+                    <button onclick="submitNewTask()" id="btn-add-task" class="px-6 bg-secondary text-white rounded-xl font-bold hover:bg-green-600 shadow-md transition-all text-sm flex items-center gap-2">
+                        Add
+                    </button>
+                </div>
+            </div>
+            
+            <div id="tasks-list" class="space-y-3">
+                <div class="text-center mt-12"><i class="fas fa-circle-notch fa-spin text-3xl text-secondary mb-3"></i><p class="text-gray-500 font-medium">Loading Tasks...</p></div>
+            </div>
+        </div>
+
         <div id="view-search" class="flex-grow hidden px-4 pb-24 animate-fade-in w-full max-w-4xl mx-auto">
             <div class="bg-white p-2 rounded-2xl shadow-lg mb-6 sticky top-4 z-20 border border-gray-100">
-                <div class="flex justify-center mb-4 gap-2 no-print" id="history-tabs">
-                    <button onclick="setHistoryFilter('BILL')" id="btn-hist-bills" class="flex-1 py-2 rounded-lg text-sm font-bold border transition-all tab-btn-active">Bills</button>
-                    <button onclick="setHistoryFilter('QUOTATION')" id="btn-hist-quotes" class="flex-1 py-2 rounded-lg text-sm font-bold border transition-all tab-btn-inactive">Quotations</button>
+                <div class="flex justify-center mb-4 gap-1 no-print overflow-x-auto custom-scroll" id="history-tabs">
+                    <button onclick="setHistoryFilter('BILL')" id="btn-hist-bills" class="flex-1 min-w-[80px] py-2 rounded-lg text-xs font-bold border transition-all tab-btn-active">Bills</button>
+                    <button onclick="setHistoryFilter('QUOTATION')" id="btn-hist-quotes" class="flex-1 min-w-[80px] py-2 rounded-lg text-xs font-bold border transition-all tab-btn-inactive">Quotes</button>
+                    <button onclick="setHistoryFilter('GST')" id="btn-hist-gst" class="flex-1 min-w-[80px] py-2 rounded-lg text-xs font-bold border transition-all tab-btn-inactive bg-purple-50 text-purple-600">GST</button>
+                    <button onclick="setHistoryFilter('NONGST')" id="btn-hist-nongst" class="flex-1 min-w-[80px] py-2 rounded-lg text-xs font-bold border transition-all tab-btn-inactive bg-gray-50 text-gray-600">Non-GST</button>
                 </div>
                 <div class="flex gap-2">
                     <div class="relative flex-1">
@@ -480,81 +507,34 @@
 
     <script>
         const DEFAULT_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzObEvXSCD2mF7QPCUGtIdcTZUlynPlcRAdbCW0Jkj09Qbv_bFZeus1FTtzL5UIli1YJg/exec"; 
-        const DEFAULT_GSTIN = "24585435642";
         
         let globalDefaults = []; 
-        let items = []; // NOW UNIFIED LIST
+        let items = []; 
         let editingRowIndex = null;
         let currentPaymentRow = null;
         let activeTab = 'new';
-        let touchStartX = 0, touchEndX = 0, touchStartY = 0, touchEndY = 0;
-        let pendingCustomIndex = null;
         let currentHistoryFilter = 'BILL';
         let allFetchedData = [];
 
-        // --- ITEM CATALOG FOR AUTO-SUGGESTION ---
+        // --- ITEM CATALOG ---
         const ITEM_CATALOG = [
             { en: "khurchi", mr: "खुर्ची" }, { en: "chair", mr: "खुर्ची" },
-            { en: "ganj", mr: "गंज (छोटा मिडीयम मोठा)" },
-            { en: "zhakani", mr: "झाकणी (छोटा मिडीयम मोठा)" }, { en: "jakani", mr: "झाकणी (छोटा मिडीयम मोठा)" },
-            { en: "khomcha", mr: "खॉमचा" },
-            { en: "poli bhatta", mr: "पोळी भट्टा" },
-            { en: "pak kadhai", mr: "पाक कढई (छोटा मिडीयम मोठा)" },
-            { en: "tel kadhai", mr: "तेल कढई (छोटा मिडीयम मोठा)" },
-            { en: "bhatti", mr: "भट्टी (सिंगल डबल)" },
-            { en: "sarata", mr: "सराटा (छोटा मिडीयम मोठा)" },
-            { en: "poli path", mr: "पोळी पाठ" }, { en: "path", mr: "पाठ" },
-            { en: "pavshi", mr: "पावशी" },
-            { en: "drum", mr: "ड्रम" },
-            { en: "dandiganj", mr: "दांडिगंज" },
-            { en: "bucket", mr: "बकेट" },
-            { en: "dhame", mr: "धामे" },
-            { en: "chamche", mr: "चमचे" }, { en: "spoon", mr: "चमचे" },
-            { en: "bhat vadhani", mr: "भात वाढणी" },
-            { en: "plate", mr: "प्लेट" },
-            { en: "vati", mr: "वाटी" }, { en: "bowl", mr: "वाटी" },
-            { en: "carat", mr: "कॅरेट" },
-            { en: "table", mr: "टेबल" },
-            { en: "steel tub", mr: "स्टील टब" },
-            { en: "gadi", mr: "गादी" }, { en: "mattress", mr: "गादी" },
-            { en: "chadar", mr: "चादर" }, { en: "bedsheet", mr: "चादर" },
-            { en: "blanket", mr: "ब्लॅंकेट" },
-            { en: "ushi", mr: "उशी" }, { en: "pillow", mr: "उशी" },
-            { en: "ushi cover", mr: "उशी कावर" }, { en: "pillow cover", mr: "उशी कावर" },
-            { en: "load", mr: "लोड" }, { en: "load cover", mr: "लोड कव्हर" },
-            { en: "sag patra", mr: "साग पात्र" },
-            { en: "spirit lamp", mr: "स्पिरिट लॅम्प" }, { en: "spirit lamp sadha", mr: "स्पिरिट लॅम्प साधा" },
-            { en: "chaku", mr: "चाकू" }, { en: "knife", mr: "चाकू" },
-            { en: "chilani", mr: "चिलनी" },
-            { en: "vagralu", mr: "वगराळू" },
-            { en: "pohe chamcha", mr: "पोहे चम्मच" },
-            { en: "steel tat", mr: "स्टील ताट" }, { en: "steel plate", mr: "स्टील प्लेट" },
-            { en: "steel vati", mr: "स्टील वाटी" },
-            { en: "dustbin", mr: "डस्टबिन" },
-            { en: "besing", mr: "बेसिंग" },
-            { en: "jalebi kadhai", mr: "जलेबी कढई" },
-            { en: "chimta", mr: "चिमटा" },
-            { en: "jug", mr: "जग" },
-            { en: "steel glass", mr: "स्टील ग्लास" }, { en: "plastic glass", mr: "प्लास्टिक ग्लास" },
-            { en: "kopar", mr: "कोपर" },
-            { en: "satranji", mr: "सतरंगी" }, { en: "carpet", mr: "सतरंगी" },
-            { en: "green mat", mr: "ग्रीन मेटिंग" }, { en: "green mating", mr: "ग्रीन मेटिंग" },
-            { en: "belan", mr: "बेलन" },
-            { en: "tea thermos", mr: "चहा थर्मास" },
-            { en: "vip khurchi", mr: "VIP खुर्ची" }, { en: "vip chair", mr: "VIP खुर्ची" },
-            { en: "samai", mr: "समई" },
-            { en: "sofa", mr: "सोफे" }, { en: "vip sofa", mr: "VIP सोफे" },
-            { en: "focus", mr: "फोकस" },
-            { en: "generator", mr: "जनरेटर" },
-            { en: "parde", mr: "परदे" }, { en: "curtains", mr: "परदे" },
-            { en: "ceiling", mr: "सिलिंग" },
-            { en: "parlight", mr: "पार्लाईट" },
-            { en: "drop parde", mr: "ड्रॉप परदे" },
-            { en: "sound system", mr: "साऊंड सिस्टिम साधा" },
-            { en: "sound system program", mr: "साऊंड सिस्टिम सांस्कृतिक कार्यक्रम" }
+            { en: "ganj", mr: "गंज (छोटा मिडीयम मोठा)" }, { en: "zhakani", mr: "झाकणी (छोटा मिडीयम मोठा)" }, 
+            { en: "khomcha", mr: "खॉमचा" }, { en: "poli bhatta", mr: "पोळी भट्टा" }, { en: "pak kadhai", mr: "पाक कढई (छोटा मिडीयम मोठा)" },
+            { en: "tel kadhai", mr: "तेल कढई (छोटा मिडीयम मोठा)" }, { en: "bhatti", mr: "भट्टी (सिंगल डबल)" }, { en: "sarata", mr: "सराटा (छोटा मिडीयम मोठा)" },
+            { en: "poli path", mr: "पोळी पाठ" }, { en: "pavshi", mr: "पावशी" }, { en: "drum", mr: "ड्रम" }, { en: "dandiganj", mr: "दांडिगंज" },
+            { en: "bucket", mr: "बकेट" }, { en: "dhame", mr: "धामे" }, { en: "chamche", mr: "चमचे" }, { en: "bhat vadhani", mr: "भात वाढणी" },
+            { en: "plate", mr: "प्लेट" }, { en: "vati", mr: "वाटी" }, { en: "carat", mr: "कॅरेट" }, { en: "table", mr: "टेबल" }, { en: "steel tub", mr: "स्टील टब" },
+            { en: "gadi", mr: "गादी" }, { en: "chadar", mr: "चादर" }, { en: "blanket", mr: "ब्लॅंकेट" }, { en: "ushi", mr: "उशी" }, { en: "ushi cover", mr: "उशी कावर" },
+            { en: "load", mr: "लोड" }, { en: "sag patra", mr: "साग पात्र" }, { en: "spirit lamp", mr: "स्पिरिट लॅम्प" }, { en: "chaku", mr: "चाकू" }, 
+            { en: "chilani", mr: "चिलनी" }, { en: "vagralu", mr: "वगराळू" }, { en: "pohe chamcha", mr: "पोहे चम्मच" }, { en: "steel tat", mr: "स्टील ताट" }, 
+            { en: "steel vati", mr: "स्टील वाटी" }, { en: "dustbin", mr: "डस्टबिन" }, { en: "besing", mr: "बेसिंग" }, { en: "jalebi kadhai", mr: "जलेबी कढई" }, 
+            { en: "chimta", mr: "चिमटा" }, { en: "jug", mr: "जग" }, { en: "steel glass", mr: "स्टील ग्लास" }, { en: "kopar", mr: "कोपर" }, 
+            { en: "satranji", mr: "सतरंगी" }, { en: "green mat", mr: "ग्रीन मेटिंग" }, { en: "belan", mr: "बेलन" }, { en: "tea thermos", mr: "चहा थर्मास" }, 
+            { en: "vip khurchi", mr: "VIP खुर्ची" }, { en: "samai", mr: "समई" }, { en: "sofa", mr: "सोफे" }, { en: "focus", mr: "फोकस" }, 
+            { en: "generator", mr: "जनरेटर" }, { en: "parde", mr: "परदे" }, { en: "ceiling", mr: "सिलिंग" }, { en: "parlight", mr: "पार्लाईट" }, 
+            { en: "drop parde", mr: "ड्रॉप परदे" }, { en: "sound system", mr: "साऊंड सिस्टिम साधा" }, { en: "sound system program", mr: "साऊंड सिस्टिम सांस्कृतिक कार्यक्रम" }
         ];
-
-        function fetchRecent() { performSearch('recent'); }
 
         window.onload = function() {
             document.getElementById('current-date').innerText = new Date().toLocaleString('en-GB');
@@ -563,20 +543,18 @@
             if (!savedUrl && DEFAULT_SCRIPT_URL.trim() !== "") { localStorage.setItem('scriptUrl', DEFAULT_SCRIPT_URL); savedUrl = DEFAULT_SCRIPT_URL; }
             if (savedUrl) document.getElementById('script-url').value = savedUrl;
             
-            let gstin = localStorage.getItem('shopGstin');
-            if (!gstin) { gstin = DEFAULT_GSTIN; localStorage.setItem('shopGstin', gstin); } 
-            
             let storedItems = localStorage.getItem('defaultItems');
             if(storedItems) { globalDefaults = JSON.parse(storedItems); }
             initBillItems();
+            
             const today = new Date().toISOString().split('T')[0];
             document.getElementById('start-date').value = today;
             document.getElementById('end-date').value = today;
             updatePrintDates(); renderTableRows();
-            if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js');
+            
             fetchRecent();
             
-            // --- AUTO-SUGGESTION LISTENER ---
+            // Auto-suggestion list
             const itemInput = document.getElementById('new-item-name');
             itemInput.addEventListener('input', function() {
                 const val = this.value.toLowerCase();
@@ -606,96 +584,43 @@
             });
         };
 
+        function fetchRecent() { performSearch('recent'); fetchTasks(); }
+
         function initBillItems() { 
-             if (globalDefaults && globalDefaults.length > 0) {
-                 items = globalDefaults.map(i => ({ ...i, qty: "0", days: 1, type: 'ITEM' })); 
-             } else {
-                 items = []; 
-             }
+             if (globalDefaults && globalDefaults.length > 0) { items = globalDefaults.map(i => ({ ...i, qty: "0", days: 1, type: 'ITEM' })); } else { items = []; }
         } 
-        function updateGstinDisplay(val) { /* GSTIN is static in print */ }
         
         function calculatePipes(l, w) { const l_unit = Math.ceil(l / 15); const w_unit = Math.ceil(w / 15); const vertical = (l_unit + 1) * (w_unit + 1); const horizontal = (2 * l_unit * w_unit) + l_unit + w_unit; return { v: vertical, h: horizontal }; }
         function calcDedicatedPipes() { const l = parseFloat(document.getElementById('calc-l').value) || 0; const w = parseFloat(document.getElementById('calc-w').value) || 0; if (l > 0 && w > 0) { const pipes = calculatePipes(l, w); const ceiling = Math.ceil(l/15) * Math.ceil(w/15); document.getElementById('res-v').innerText = pipes.v; document.getElementById('res-h').innerText = pipes.h; document.getElementById('res-c').innerText = ceiling; } else { document.getElementById('res-v').innerText = 0; document.getElementById('res-h').innerText = 0; document.getElementById('res-c').innerText = 0; } }
         function snapToGrid(input) { let val = parseFloat(input.value) || 0; if (val > 0 && val % 15 !== 0) { input.value = Math.round(val / 15) * 15; if(input.id.includes('calc')) calcDedicatedPipes(); } }
 
-        // --- NEW MANDAP LOGIC (INTEGRATED INTO ITEMS) ---
         function openMandapModal() {
-            document.getElementById('m-name').value = '';
-            document.getElementById('m-len').value = '';
-            document.getElementById('m-wid').value = '';
-            document.getElementById('m-rate').value = '';
-            const modal = document.getElementById('mandap-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
+            document.getElementById('m-name').value = ''; document.getElementById('m-len').value = ''; document.getElementById('m-wid').value = ''; document.getElementById('m-rate').value = '';
+            const modal = document.getElementById('mandap-modal'); modal.classList.remove('hidden'); modal.classList.add('flex');
         }
-
         function closeMandapModal() {
-            const modal = document.getElementById('mandap-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
+            const modal = document.getElementById('mandap-modal'); modal.classList.add('hidden'); modal.classList.remove('flex');
         }
-
         function confirmAddMandap() {
-            const name = document.getElementById('m-name').value;
-            const l = parseFloat(document.getElementById('m-len').value) || 0;
-            const w = parseFloat(document.getElementById('m-wid').value) || 0;
-            const rate = parseFloat(document.getElementById('m-rate').value) || 0;
-
+            const name = document.getElementById('m-name').value; const l = parseFloat(document.getElementById('m-len').value) || 0; const w = parseFloat(document.getElementById('m-wid').value) || 0; const rate = parseFloat(document.getElementById('m-rate').value) || 0;
             if (name && l > 0 && w > 0 && rate > 0) {
-                const area = l * w;
-                const formattedName = `${name} (${l}x${w})`;
-                const qtyStr = `${area}`; // Store area number
-                const rateStr = `${rate}`;
-                
-                // Add Mandap Item
-                items.push({
-                    id: Date.now(),
-                    name: formattedName,
-                    qty: qtyStr,
-                    price: rateStr,
-                    days: parseInt(document.getElementById('total-days').innerText),
-                    type: 'MANDAP' // Important tag for sorting
-                });
-                
-                renderTableRows();
-                closeMandapModal();
-            } else {
-                showToast("Please fill all fields", "error");
-            }
+                const area = l * w; const formattedName = `${name} (${l}x${w})`;
+                items.push({ id: Date.now(), name: formattedName, qty: `${area}`, price: `${rate}`, days: parseInt(document.getElementById('total-days').innerText), type: 'MANDAP' });
+                renderTableRows(); closeMandapModal();
+            } else { showToast("Please fill all fields", "error"); }
         }
 
-        // --- ITEM LOGIC ---
         function addNewItem() { 
-            const nameVal = document.getElementById('new-item-name').value;
-            const priceVal = document.getElementById('new-item-price').value; 
-            const daysVal = parseInt(document.getElementById('total-days').innerText) || 1;
-
+            const nameVal = document.getElementById('new-item-name').value; const priceVal = document.getElementById('new-item-price').value; const daysVal = parseInt(document.getElementById('total-days').innerText) || 1;
             if(nameVal) {
-                 items.push({ 
-                    id: Date.now(), 
-                    name: nameVal, 
-                    price: priceVal, 
-                    qty: "", 
-                    days: daysVal, 
-                    type: 'ITEM' 
-                }); 
-                document.getElementById('new-item-name').value = '';
-                document.getElementById('new-item-price').value = ''; 
-                renderTableRows(); 
+                 items.push({ id: Date.now(), name: nameVal, price: priceVal, qty: "", days: daysVal, type: 'ITEM' }); 
+                 document.getElementById('new-item-name').value = ''; document.getElementById('new-item-price').value = ''; renderTableRows(); 
             }
         }
-
         function deleteItem(index) { if(confirm('Remove?')) { items.splice(index, 1); renderTableRows(); } }
-        
         function moveItem(index, direction) {
             const newIndex = index + direction;
-            if (newIndex >= 0 && newIndex < items.length) {
-                const temp = items[index];
-                items[index] = items[newIndex];
-                items[newIndex] = temp;
-                renderTableRows(false);
-            }
+            if (newIndex >= 0 && newIndex < items.length) { const temp = items[index]; items[index] = items[newIndex]; items[newIndex] = temp; renderTableRows(false); }
         }
 
         function calcDays() { const startStr = document.getElementById('start-date').value; const endStr = document.getElementById('end-date').value; if(startStr && endStr) { const diffTime = new Date(endStr) - new Date(startStr); let diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)) + 1; if (diffDays < 1) diffDays = 1; document.getElementById('total-days').innerText = diffDays; document.getElementById('print-total-days').innerText = diffDays; updatePrintDates(); items.forEach(item => item.days = diffDays); renderTableRows(); } }
@@ -704,42 +629,118 @@
         function preparePrint() {
             document.getElementById('p-cust-name-display').innerText = document.getElementById('cust-name').value;
             document.getElementById('p-cust-phone-display').innerText = document.getElementById('cust-phone').value;
-            
             const custName = document.getElementById('cust-name').value || "Bill";
             const dateStr = new Date().toISOString().split('T')[0];
             document.title = `${custName}_${dateStr}`;
             document.getElementById('print-footer-custom').innerText = document.getElementById('footer-text-input').value;
-            
             const hasMandap = items.some(i => i.type === 'MANDAP');
             const sep = document.getElementById('print-mandap-separator');
             if(hasMandap) sep.classList.add('visible'); else sep.classList.remove('visible');
         }
 
+        // --- TASKS LOGIC ---
+        async function fetchTasks() {
+            const scriptUrl = localStorage.getItem('scriptUrl') || DEFAULT_SCRIPT_URL;
+            try {
+                const response = await fetch(`${scriptUrl}?type=tasks`);
+                const tasks = await response.json();
+                renderTasksList(tasks);
+            } catch (e) {
+                document.getElementById('tasks-list').innerHTML = '<div class="text-center text-red-400 mt-10">Error loading tasks.</div>';
+            }
+        }
+        
+        function renderTasksList(tasks) {
+            const container = document.getElementById('tasks-list');
+            container.innerHTML = '';
+            if (tasks.length === 0) {
+                container.innerHTML = '<div class="text-center text-gray-400 mt-12 py-10 bg-gray-50 rounded-2xl border border-dashed border-gray-200"><i class="far fa-check-circle text-4xl mb-2"></i><br>All caught up! No pending tasks.</div>';
+                return;
+            }
+            tasks.forEach(task => {
+                const displayDate = new Date(task.date).toLocaleDateString('en-GB');
+                const html = `
+                    <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-200 flex justify-between items-center group hover:shadow-md transition-shadow">
+                        <div>
+                            <p class="font-bold text-gray-800 text-sm">${task.desc}</p>
+                            <span class="text-xs text-gray-400"><i class="far fa-clock"></i> Added: ${displayDate}</span>
+                        </div>
+                        <button onclick="markTaskDone(${task.rowIndex})" class="bg-gray-100 hover:bg-green-100 text-gray-500 hover:text-green-600 px-4 py-2 rounded-lg text-xs font-bold border border-gray-200 transition-all">
+                            <i class="fas fa-check mr-1"></i> Over
+                        </button>
+                    </div>`;
+                container.insertAdjacentHTML('beforeend', html);
+            });
+        }
+
+        async function submitNewTask() {
+            const desc = document.getElementById('new-task-desc').value;
+            if(!desc) { showToast("Enter a task description", "error"); return; }
+            
+            const btn = document.getElementById('btn-add-task');
+            btn.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i>';
+            const scriptUrl = localStorage.getItem('scriptUrl') || DEFAULT_SCRIPT_URL;
+            try {
+                await fetch(scriptUrl, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'addTask', desc: desc }) });
+                document.getElementById('new-task-desc').value = '';
+                showToast("Task added!", "success");
+                setTimeout(fetchTasks, 1500);
+            } catch(e) { showToast("Failed to add task", "error"); }
+            btn.innerHTML = 'Add';
+        }
+
+        async function markTaskDone(rowIndex) {
+            const scriptUrl = localStorage.getItem('scriptUrl') || DEFAULT_SCRIPT_URL;
+            try {
+                await fetch(scriptUrl, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'completeTask', row: rowIndex }) });
+                showToast("Task marked as Done!", "success");
+                setTimeout(fetchTasks, 1000);
+            } catch(e) { showToast("Failed to update task", "error"); }
+        }
+
+        // --- DISCOUNT LOGIC ---
+        function toggleDiscountUI() {
+            const isEnabled = document.getElementById('discount-toggle').checked;
+            const discountRow = document.getElementById('discount-row');
+            if(isEnabled) { discountRow.classList.remove('hidden'); document.getElementById('discount-amount').focus(); } 
+            else { discountRow.classList.add('hidden'); document.getElementById('discount-amount').value = ''; }
+            recalcGrandTotalsOnly();
+        }
+
+        // --- SAVE BILL LOGIC ---
         async function saveAndPrintBill(docType = 'BILL') {
             const custName = document.getElementById('cust-name').value; if (!custName) { showToast("Enter Customer Name", "error"); return; }
             preparePrint();
             
             const doc = document.documentElement;
-            if(docType === 'QUOTATION') {
-                doc.classList.add('quotation-mode'); doc.classList.remove('invoice-mode'); 
-                document.getElementById('print-doc-type').innerText = "कोटेशन";
-            } else {
-                doc.classList.add('invoice-mode'); doc.classList.remove('quotation-mode'); 
-                document.getElementById('print-doc-type').innerText = "इन्व्हॉइस";
-            }
+            if(docType === 'QUOTATION') { doc.classList.add('quotation-mode'); doc.classList.remove('invoice-mode'); document.getElementById('print-doc-type').innerText = "कोटेशन"; } 
+            else { doc.classList.add('invoice-mode'); doc.classList.remove('quotation-mode'); document.getElementById('print-doc-type').innerText = "इन्व्हॉइस"; }
 
             const btn = document.getElementById('btn-save-print'); const originalText = btn.innerHTML; const scriptUrl = localStorage.getItem('scriptUrl') || DEFAULT_SCRIPT_URL; 
             let printTriggered = false; const triggerPrint = () => { if(!printTriggered) { printTriggered = true; btn.innerHTML = originalText; window.print(); } };
             document.getElementById('current-date').innerText = new Date().toLocaleString('en-GB'); 
             
             let detailsArray = [];
-            items.forEach(i => { 
-                // Format: Name: Qty * x Days d @ Price
-                detailsArray.push(`${i.name}: ${i.qty}* x ${i.days}d @${i.price} [${i.type || 'ITEM'}]`); 
-            });
-            
+            items.forEach(i => { detailsArray.push(`${i.name}: ${i.qty}* x ${i.days}d @${i.price} [${i.type || 'ITEM'}]`); });
             const finalDetailsString = detailsArray.join('\n');
-            const payload = { action: editingRowIndex ? 'edit' : 'create', row: editingRowIndex, name: custName, phone: document.getElementById('cust-phone').value, startDate: document.getElementById('start-date').value, endDate: document.getElementById('end-date').value, days: document.getElementById('total-days').innerText, details: finalDetailsString, subtotal: document.getElementById('subtotal').innerText, cgst: document.getElementById('cgst-amt').innerText, sgst: document.getElementById('sgst-amt').innerText, total: document.getElementById('final-total').innerText, paid: document.getElementById('paid-amount').value || 0, docType: docType };
+            
+            const payload = { 
+                action: editingRowIndex ? 'edit' : 'create', 
+                row: editingRowIndex, 
+                name: custName, 
+                phone: document.getElementById('cust-phone').value, 
+                startDate: document.getElementById('start-date').value, 
+                endDate: document.getElementById('end-date').value, 
+                days: document.getElementById('total-days').innerText, 
+                details: finalDetailsString, 
+                subtotal: document.getElementById('subtotal').innerText, 
+                cgst: document.getElementById('cgst-amt').innerText, 
+                sgst: document.getElementById('sgst-amt').innerText, 
+                total: document.getElementById('final-total').innerText, 
+                paid: document.getElementById('paid-amount').value || 0, 
+                docType: docType,
+                discount: document.getElementById('discount-amount').value || 0
+            };
                 
             if (scriptUrl) {
                 btn.innerHTML = '<i class="fas fa-circle-notch fa-spin mr-2"></i> Saving...'; 
@@ -752,24 +753,46 @@
             } else { showToast("Script URL Missing", "error"); triggerPrint(); }
         }
 
-        // --- Common & Settings ---
+        // --- Common UI Logic ---
         function switchTab(tab) {
-            const newView = document.getElementById('view-new-bill'); const searchView = document.getElementById('view-search'); const calcView = document.getElementById('view-pipe-calc');
-            const fab = document.getElementById('fab-container'); const btnNew = document.getElementById('tab-new'); const btnSearch = document.getElementById('tab-search'); const btnCalc = document.getElementById('tab-calc');
-            const activeClass = ["bg-primary", "text-white", "shadow-md"]; const inactiveClass = ["text-gray-500", "hover:bg-gray-50"];
-            [newView, searchView, calcView].forEach(v => v.classList.add('hidden')); [btnNew, btnSearch, btnCalc].forEach(b => { b.classList.remove(...activeClass); b.classList.add(...inactiveClass); });
+            const views = { new: 'view-new-bill', search: 'view-search', calc: 'view-pipe-calc', tasks: 'view-tasks' };
+            const btns = { new: 'tab-new', search: 'tab-search', calc: 'tab-calc', tasks: 'tab-tasks' };
+            
+            Object.values(views).forEach(v => document.getElementById(v).classList.add('hidden'));
+            Object.values(btns).forEach(b => { 
+                document.getElementById(b).classList.remove("bg-primary", "text-white", "shadow-md"); 
+                document.getElementById(b).classList.add("text-gray-500", "hover:bg-gray-50"); 
+            });
+            
             activeTab = tab; 
-            if(tab === 'new') { newView.classList.remove('hidden'); fab.classList.remove('hidden'); btnNew.classList.add(...activeClass); btnNew.classList.remove(...inactiveClass); } 
-            else if (tab === 'search') { searchView.classList.remove('hidden'); fab.classList.add('hidden'); btnSearch.classList.add(...activeClass); btnSearch.classList.remove(...inactiveClass); fetchRecent(); } 
-            else if (tab === 'calc') { calcView.classList.remove('hidden'); fab.classList.add('hidden'); btnCalc.classList.add(...activeClass); btnCalc.classList.remove(...inactiveClass); }
+            document.getElementById(views[tab]).classList.remove('hidden');
+            const activeBtn = document.getElementById(btns[tab]);
+            activeBtn.classList.add("bg-primary", "text-white", "shadow-md");
+            activeBtn.classList.remove("text-gray-500", "hover:bg-gray-50");
+            
+            const fab = document.getElementById('fab-container');
+            if(tab === 'new') { fab.classList.remove('hidden'); } else { fab.classList.add('hidden'); }
+            
+            if (tab === 'search' || tab === 'tasks') { fetchRecent(); } 
         }
 
         function setHistoryFilter(type) {
             currentHistoryFilter = type;
-            const btnBills = document.getElementById('btn-hist-bills');
-            const btnQuotes = document.getElementById('btn-hist-quotes');
-            if(type === 'BILL') { btnBills.classList.add('tab-btn-active'); btnBills.classList.remove('tab-btn-inactive'); btnQuotes.classList.remove('tab-btn-active'); btnQuotes.classList.add('tab-btn-inactive'); } 
-            else { btnQuotes.classList.add('tab-btn-active'); btnQuotes.classList.remove('tab-btn-inactive'); btnBills.classList.remove('tab-btn-active'); btnBills.classList.add('tab-btn-inactive'); }
+            const btns = ['btn-hist-bills', 'btn-hist-quotes', 'btn-hist-gst', 'btn-hist-nongst'];
+            btns.forEach(b => {
+                document.getElementById(b).classList.remove('tab-btn-active', 'bg-purple-50', 'text-purple-600', 'bg-gray-50', 'text-gray-600');
+                document.getElementById(b).classList.add('tab-btn-inactive');
+            });
+            
+            let activeBtnId = '';
+            if(type === 'BILL') activeBtnId = 'btn-hist-bills';
+            else if(type === 'QUOTATION') activeBtnId = 'btn-hist-quotes';
+            else if(type === 'GST') { activeBtnId = 'btn-hist-gst'; document.getElementById(activeBtnId).classList.add('bg-purple-50', 'text-purple-600'); }
+            else if(type === 'NONGST') { activeBtnId = 'btn-hist-nongst'; document.getElementById(activeBtnId).classList.add('bg-gray-50', 'text-gray-600'); }
+            
+            document.getElementById(activeBtnId).classList.add('tab-btn-active');
+            document.getElementById(activeBtnId).classList.remove('tab-btn-inactive');
+            
             renderHistoryList();
         }
 
@@ -778,8 +801,16 @@
             const filteredData = allFetchedData.filter(item => {
                 let type = item.docType || "BILL";
                 if(item.status === "Quotation") type = "QUOTATION";
-                return type === currentHistoryFilter;
+                
+                const hasGst = parseFloat(item.cgst) > 0;
+
+                if (currentHistoryFilter === 'BILL') return type === 'BILL';
+                if (currentHistoryFilter === 'QUOTATION') return type === 'QUOTATION';
+                if (currentHistoryFilter === 'GST') return hasGst;
+                if (currentHistoryFilter === 'NONGST') return !hasGst;
+                return true;
             });
+            
             resultDiv.innerHTML = '';
             if(filteredData.length === 0) { resultDiv.innerHTML = '<div class="text-center text-gray-400 mt-12 py-10 bg-gray-50 rounded-2xl border border-dashed border-gray-200"><i class="far fa-folder-open text-4xl mb-2"></i><br>No records found</div>'; return; }
             const today = new Date(); today.setHours(0,0,0,0);
@@ -801,16 +832,10 @@
                 else { cardClass = "bg-red-50 border-red-200"; textClass = "text-red-700"; statusIcon = "fa-exclamation-circle"; statusText = "Pending"; }
                 
                 let actionButtons = '';
-                if (isQuotation) {
-                    actionButtons = `<button onclick="editInvoice(${bill.rowIndex}, '${dataStr}')" class="flex-1 py-2 bg-white text-blue-600 rounded-lg text-sm font-bold flex items-center justify-center gap-2 hover:bg-blue-50 transition-colors shadow-sm border border-gray-100"><i class="fas fa-pen"></i> Edit</button>
-                                     <button onclick="directPrint(${bill.rowIndex}, '${dataStr}')" class="flex-1 py-2 bg-white text-gray-700 rounded-lg text-sm font-bold flex items-center justify-center gap-2 hover:bg-gray-50 transition-colors shadow-sm border border-gray-100"><i class="fas fa-print"></i> Print</button>
-                                     <button onclick="deleteInvoice(${bill.rowIndex})" class="w-10 flex items-center justify-center bg-white text-red-500 rounded-lg hover:bg-red-50 transition-colors shadow-sm border border-gray-100"><i class="fas fa-trash-alt"></i></button>`;
-                } else {
-                    actionButtons = `<button onclick="editInvoice(${bill.rowIndex}, '${dataStr}')" class="flex-1 py-2 bg-white text-blue-600 rounded-lg text-sm font-bold flex items-center justify-center gap-2 hover:bg-blue-50 transition-colors shadow-sm border border-gray-100"><i class="fas fa-pen"></i> Edit</button>
-                                     ${!isPaid ? `<button onclick="openPaymentModal(${bill.rowIndex})" class="flex-1 py-2 bg-white text-green-600 rounded-lg text-sm font-bold flex items-center justify-center gap-2 hover:bg-green-50 transition-colors shadow-sm border border-gray-100"><i class="fas fa-plus"></i> Pay</button>` : ''}
-                                     <button onclick="directPrint(${bill.rowIndex}, '${dataStr}')" class="flex-1 py-2 bg-white text-gray-700 rounded-lg text-sm font-bold flex items-center justify-center gap-2 hover:bg-gray-50 transition-colors shadow-sm border border-gray-100"><i class="fas fa-print"></i> Print</button>
-                                     <button onclick="deleteInvoice(${bill.rowIndex})" class="w-10 flex items-center justify-center bg-white text-red-500 rounded-lg hover:bg-red-50 transition-colors shadow-sm border border-gray-100"><i class="fas fa-trash-alt"></i></button>`;
-                }
+                actionButtons += `<button onclick="editInvoice(${bill.rowIndex}, '${dataStr}')" class="flex-1 py-2 bg-white text-blue-600 rounded-lg text-sm font-bold flex items-center justify-center gap-2 hover:bg-blue-50 transition-colors shadow-sm border border-gray-100"><i class="fas fa-pen"></i> Edit</button>`;
+                if (!isPaid && !isQuotation) { actionButtons += `<button onclick="openPaymentModal(${bill.rowIndex})" class="flex-1 py-2 bg-white text-green-600 rounded-lg text-sm font-bold flex items-center justify-center gap-2 hover:bg-green-50 transition-colors shadow-sm border border-gray-100"><i class="fas fa-plus"></i> Pay</button>`; }
+                actionButtons += `<button onclick="directPrint(${bill.rowIndex}, '${dataStr}')" class="flex-1 py-2 bg-white text-gray-700 rounded-lg text-sm font-bold flex items-center justify-center gap-2 hover:bg-gray-50 transition-colors shadow-sm border border-gray-100"><i class="fas fa-print"></i> Print</button>`;
+                actionButtons += `<button onclick="deleteInvoice(${bill.rowIndex})" class="w-10 flex items-center justify-center bg-white text-red-500 rounded-lg hover:bg-red-50 transition-colors shadow-sm border border-gray-100"><i class="fas fa-trash-alt"></i></button>`;
 
                 const html = `
                     <div class="${cardClass} p-5 rounded-2xl shadow-sm border hover:shadow-md transition-shadow relative overflow-hidden group">
@@ -853,152 +878,127 @@
         function updateDefaultItem(i, f, v) { if(f==='price') globalDefaults[i][f]=parseFloat(v)||0; else globalDefaults[i][f]=v; }
         function addSettingsRow() { globalDefaults.push({ id: Date.now(), name: 'New Item', price: 0 }); renderSettingsList(); }
         function removeSettingsRow(i) { globalDefaults.splice(i, 1); renderSettingsList(); }
-        function saveSettings() { localStorage.setItem('scriptUrl', document.getElementById('script-url').value); localStorage.setItem('shopGstin', document.getElementById('shop-gstin').value); localStorage.setItem('defaultItems', JSON.stringify(globalDefaults)); updateGstinDisplay(document.getElementById('shop-gstin').value); toggleSettings(); showToast("Settings Saved!", "success"); }
+        function saveSettings() { localStorage.setItem('scriptUrl', document.getElementById('script-url').value); localStorage.setItem('defaultItems', JSON.stringify(globalDefaults)); toggleSettings(); showToast("Settings Saved!", "success"); }
+        
         function openPaymentModal(row) { currentPaymentRow = row; document.getElementById('modal-payment-amount').value = ''; const m = document.getElementById('payment-modal'); m.classList.remove('hidden'); m.classList.add('flex'); document.getElementById('modal-payment-amount').focus(); }
         function closePaymentModal() { const m = document.getElementById('payment-modal'); m.classList.add('hidden'); m.classList.remove('flex'); currentPaymentRow = null; }
         function showToast(message, type) { const t = document.getElementById('toast'); const i = document.getElementById('toast-icon'); document.getElementById('toast-message').innerText = message; t.className = "fixed top-5 left-1/2 transform -translate-x-1/2 px-6 py-3 rounded-full shadow-2xl flex items-center gap-3 z-50 transition-all duration-300 min-w-[280px] justify-center text-white font-medium " + (type === 'success' ? 'bg-secondary' : type === 'error' ? 'bg-red-500' : 'bg-gray-900'); i.className = type === 'success' ? "fas fa-check-circle" : type === 'error' ? "fas fa-exclamation-circle" : "fas fa-info-circle"; t.classList.remove('hidden'); setTimeout(() => t.classList.add('hidden'), 4000); }
         async function submitPayment() { const amt = document.getElementById('modal-payment-amount').value; if(!amt) return showToast("Enter an amount", "error"); const btn = document.getElementById('btn-confirm-pay'); const orig = btn.innerHTML; btn.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i>'; btn.disabled = true; const url = localStorage.getItem('scriptUrl') || DEFAULT_SCRIPT_URL; try { await fetch(url, { method: 'POST', mode: 'no-cors', headers: {'Content-Type':'application/json'}, body: JSON.stringify({action: 'update_payment', row: currentPaymentRow, amount: amt}) }); showToast("Payment Added!", "success"); closePaymentModal(); setTimeout(fetchRecent, 1500); } catch(e) { showToast("Network Error", "error"); } finally { btn.innerHTML = orig; btn.disabled = false; } }
         async function deleteInvoice(rowIndex) { if(!confirm("Delete this invoice?")) return; const scriptUrl = localStorage.getItem('scriptUrl') || DEFAULT_SCRIPT_URL; try { await fetch(scriptUrl, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'delete', row: rowIndex }) }); showToast("Deleted!", "success"); setTimeout(() => fetchRecent(), 1500); } catch(e) { showToast("Delete failed", "error"); } }
 
+        // --- SAFE DATE FORMATTER (NEW: Fixes Date changing issue) ---
+        function safeLocalDate(dateStr) {
+            if(!dateStr) return "";
+            const d = new Date(dateStr);
+            if(isNaN(d.getTime())) return "";
+            // Adjusts for timezone offset so 'toISOString' picks the correct local day
+            const offset = d.getTimezoneOffset() * 60000;
+            return new Date(d.getTime() - offset).toISOString().split('T')[0];
+        }
+
         async function editInvoice(rowIndex, dataStr) {
             const data = JSON.parse(decodeURIComponent(dataStr)); editingRowIndex = rowIndex;
             document.getElementById('edit-mode-bar').classList.remove('hidden');
             document.getElementById('cust-name').value = data.name; document.getElementById('cust-phone').value = data.phone;
-            try { document.getElementById('start-date').value = new Date(data.startDate).toISOString().split('T')[0]; document.getElementById('end-date').value = new Date(data.endDate).toISOString().split('T')[0]; } catch(e) {}
-            calcDays(); items = []; // Clear current
             
-            // Unified Parsing Logic for Mandaps AND Items
+            // --- FIX 4: Correct Date Parsing ---
+            try { 
+                document.getElementById('start-date').value = safeLocalDate(data.startDate); 
+                document.getElementById('end-date').value = safeLocalDate(data.endDate); 
+            } catch(e) {}
+            
+            calcDays(); items = [];
+            
             const lines = data.details.split('\n');
             lines.forEach(line => {
-                // Check if Mandap (contains [MANDAP] tag we added in save)
                 if (line.includes('[MANDAP]')) {
-                    // Reconstruct from string: "Name (LxW): Qty x Days @ Price [MANDAP]"
                     const match = line.match(/(.*?): (.*?)\*? x (\d+)d @(.*?) \[MANDAP\]/);
-                    if(match) {
-                        items.push({
-                            id: Date.now() + Math.random(),
-                            name: match[1].trim(),
-                            qty: match[2].trim(),
-                            days: parseInt(match[3]),
-                            price: match[4].trim(),
-                            type: 'MANDAP'
-                        });
-                    }
+                    if(match) { items.push({ id: Date.now() + Math.random(), name: match[1].trim(), qty: match[2].trim(), days: parseInt(match[3]), price: match[4].trim(), type: 'MANDAP' }); }
                 } else {
-                     // Standard Item: "Name: Qty* x Days @ Price"
                      const match = line.match(/(.*?): (.*?)\* x (\d+)d @(.*?)(?: \[ITEM\])?$/);
-                     if(match) {
-                        items.push({
-                            id: Date.now() + Math.random(),
-                            name: match[1].trim(),
-                            qty: match[2].trim(),
-                            days: parseInt(match[3]),
-                            price: match[4].trim(),
-                            type: 'ITEM'
-                        });
-                     }
+                     if(match) { items.push({ id: Date.now() + Math.random(), name: match[1].trim(), qty: match[2].trim(), days: parseInt(match[3]), price: match[4].trim(), type: 'ITEM' }); }
                 }
             });
             
-            // Sort to ensure Mandaps top
             items.sort((a,b) => (a.type === 'MANDAP' ? -1 : 1));
             
-            renderTableRows(false); document.getElementById('gst-toggle').checked = false; switchTab('new'); renderTableRows(false); showToast("Invoice Loaded", "success");
+            // --- Restore GST/Discount State ---
+            const hasGst = parseFloat(data.cgst) > 0;
+            document.getElementById('gst-toggle').checked = hasGst;
             
-            if(data.docType === 'QUOTATION') {
-                document.documentElement.classList.add('quotation-mode');
-                document.documentElement.classList.remove('invoice-mode');
+            const discount = parseFloat(data.discount) || 0;
+            if(discount > 0) {
+                document.getElementById('discount-toggle').checked = true;
+                document.getElementById('discount-amount').value = discount;
+                document.getElementById('discount-row').classList.remove('hidden');
             } else {
-                document.documentElement.classList.add('invoice-mode');
-                document.documentElement.classList.remove('quotation-mode');
+                document.getElementById('discount-toggle').checked = false;
+                document.getElementById('discount-amount').value = '';
+                document.getElementById('discount-row').classList.add('hidden');
             }
+
+            renderTableRows(false); switchTab('new'); renderTableRows(false); showToast("Invoice Loaded", "success");
+            
+            if(data.docType === 'QUOTATION') { document.documentElement.classList.add('quotation-mode'); document.documentElement.classList.remove('invoice-mode'); } 
+            else { document.documentElement.classList.add('invoice-mode'); document.documentElement.classList.remove('quotation-mode'); }
         }
-        function exitEditMode() { editingRowIndex = null; document.getElementById('edit-mode-bar').classList.add('hidden'); document.getElementById('cust-name').value = ""; document.getElementById('cust-phone').value = ""; items = []; initBillItems(); renderTableRows(); document.getElementById('paid-amount').value = ''; showToast("Edit cancelled", "info"); }
+        
+        function exitEditMode() { editingRowIndex = null; document.getElementById('edit-mode-bar').classList.add('hidden'); document.getElementById('cust-name').value = ""; document.getElementById('cust-phone').value = ""; document.getElementById('discount-amount').value = ""; document.getElementById('discount-toggle').checked = false; document.getElementById('discount-row').classList.add('hidden'); items = []; initBillItems(); renderTableRows(); document.getElementById('paid-amount').value = ''; showToast("Edit cancelled", "info"); }
 
         function recalcTotals() {
-            const itemsTotal = items.reduce((sum, item) => {
-                const q = parseFloat(item.qty) || 0;
-                const p = parseFloat(item.price) || 0;
-                const d = parseFloat(item.days) || 1;
-                return sum + (q * p * d);
-            }, 0);
-            
-            const subtotal = itemsTotal; 
+            const subtotal = items.reduce((sum, item) => sum + ((parseFloat(item.qty) || 0) * (parseFloat(item.price) || 0) * (parseFloat(item.days) || 1)), 0);
             document.getElementById('subtotal').innerText = subtotal;
+            
             const isGstEnabled = document.getElementById('gst-toggle').checked;
             const taxRows = document.getElementById('tax-rows');
             let cgstAmt = 0, sgstAmt = 0;
-            if (isGstEnabled) { taxRows.classList.remove('hidden', 'no-tax-print'); cgstAmt = Math.round((subtotal * 9) / 100); sgstAmt = Math.round((subtotal * 9) / 100); } else { taxRows.classList.add('hidden', 'no-tax-print'); }
+            if (isGstEnabled) { taxRows.classList.remove('hidden'); cgstAmt = Math.round((subtotal * 9) / 100); sgstAmt = Math.round((subtotal * 9) / 100); } else { taxRows.classList.add('hidden'); }
             document.getElementById('cgst-amt').innerText = cgstAmt; document.getElementById('sgst-amt').innerText = sgstAmt;
-            const total = subtotal + cgstAmt + sgstAmt; document.getElementById('final-total').innerText = total;
+            
+            // --- FIX 3: Discount Calculation ---
+            const isDiscountEnabled = document.getElementById('discount-toggle').checked;
+            const discountAmt = isDiscountEnabled ? (parseFloat(document.getElementById('discount-amount').value) || 0) : 0;
+            
+            if(isDiscountEnabled && discountAmt > 0) {
+                document.getElementById('print-discount-row').classList.remove('hide-print');
+                document.getElementById('print-discount-amt').innerText = discountAmt;
+            } else {
+                document.getElementById('print-discount-row').classList.add('hide-print');
+            }
+
+            const total = subtotal + cgstAmt + sgstAmt - discountAmt; 
+            document.getElementById('final-total').innerText = total > 0 ? total : 0;
+            
             const paid = parseFloat(document.getElementById('paid-amount').value) || 0;
-            document.getElementById('balance-due').innerText = total - paid; document.getElementById('print-paid').innerText = paid; document.getElementById('print-balance').innerText = total - paid;
+            const bal = total - paid;
+            document.getElementById('balance-due').innerText = bal > 0 ? bal : 0; 
+            document.getElementById('print-paid').innerText = paid; 
+            document.getElementById('print-balance').innerText = bal > 0 ? bal : 0;
         }
         function recalcGrandTotalsOnly() { recalcTotals(); }
 
-        // --- Render Rows with Editable Name & Up/Down Buttons ---
         function renderTableRows(doSort = true) {
-            // Sort: Mandaps first only if requested (doSort is true by default)
-            if (doSort) {
-                items.sort((a,b) => (a.type === 'MANDAP' && b.type !== 'MANDAP' ? -1 : (a.type !== 'MANDAP' && b.type === 'MANDAP' ? 1 : 0)));
-            }
-
+            if (doSort) { items.sort((a,b) => (a.type === 'MANDAP' && b.type !== 'MANDAP' ? -1 : (a.type !== 'MANDAP' && b.type === 'MANDAP' ? 1 : 0))); }
             const tbody = document.getElementById('items-list'); tbody.innerHTML = '';
             items.forEach((item, index) => {
-                const q = parseFloat(item.qty) || 0;
-                const p = parseFloat(item.price) || 0;
-                const d = parseFloat(item.days) || 1;
-                const itemTotal = q * p * d; 
-                
-                const tr = document.createElement('tr'); 
-                tr.className = 'group hover:bg-gray-50 transition-colors';
-                
+                const itemTotal = (parseFloat(item.qty) || 0) * (parseFloat(item.price) || 0) * (parseFloat(item.days) || 1); 
+                const tr = document.createElement('tr'); tr.className = 'group hover:bg-gray-50 transition-colors';
                 const isMandap = item.type === 'MANDAP';
-                // Suffix classes for mandap
-                const qtySuffix = isMandap ? 'mandap-qty-wrapper relative' : '';
-                const rateSuffix = isMandap ? 'mandap-rate-wrapper relative' : '';
-                
+                const qtySuffix = isMandap ? 'mandap-qty-wrapper relative' : ''; const rateSuffix = isMandap ? 'mandap-rate-wrapper relative' : '';
                 tr.innerHTML = `
-                <td class="p-2 pl-3">
-                    <input type="text" value="${item.name}" oninput="updateItemName(${index}, this.value)" class="w-full text-sm font-medium ${isMandap ? 'text-blue-700 font-bold' : 'text-gray-700'} bg-transparent border-none focus:ring-0">
-                </td>
-                <td class="p-1 text-center">
-                    <div class="${qtySuffix}">
-                        <input type="text" inputmode="decimal" oninput="handleRowInput(${index}, 'qty', this.value)" value="${item.qty}" class="w-full text-center bg-gray-100 rounded-lg p-1 focus:bg-white focus:ring-2 focus:ring-primary/20 outline-none font-bold text-primary" placeholder="0">
-                    </div>
-                </td>
-                <td class="p-1 text-center">
-                    <div class="${rateSuffix}">
-                        <input type="text" inputmode="decimal" oninput="handleRowInput(${index}, 'price', this.value)" value="${item.price}" class="w-full text-center bg-transparent border-b border-gray-100 focus:border-primary outline-none p-1" placeholder="0">
-                    </div>
-                </td>
+                <td class="p-2 pl-3"><input type="text" value="${item.name}" oninput="updateItemName(${index}, this.value)" class="w-full text-sm font-medium ${isMandap ? 'text-blue-700 font-bold' : 'text-gray-700'} bg-transparent border-none focus:ring-0"></td>
+                <td class="p-1 text-center"><div class="${qtySuffix}"><input type="text" inputmode="decimal" oninput="handleRowInput(${index}, 'qty', this.value)" value="${item.qty}" class="w-full text-center bg-gray-100 rounded-lg p-1 focus:bg-white focus:ring-2 focus:ring-primary/20 outline-none font-bold text-primary" placeholder="0"></div></td>
+                <td class="p-1 text-center"><div class="${rateSuffix}"><input type="text" inputmode="decimal" oninput="handleRowInput(${index}, 'price', this.value)" value="${item.price}" class="w-full text-center bg-transparent border-b border-gray-100 focus:border-primary outline-none p-1" placeholder="0"></div></td>
                 <td class="p-1 text-center bg-yellow-50/50"><input type="number" oninput="handleRowInput(${index}, 'days', this.value)" value="${item.days}" class="w-full text-center bg-transparent border-b border-yellow-200 focus:border-yellow-500 outline-none font-bold text-yellow-700 p-1" placeholder="0"></td>
                 <td class="p-2 pr-3 text-right font-bold text-gray-800">₹ <span id="item-total-${index}">${itemTotal}</span></td>
-                <td class="no-print text-center p-1 row-actions flex justify-end gap-1">
-                    <button onclick="moveItem(${index}, -1)" class="text-gray-400 hover:text-blue-500"><i class="fas fa-arrow-up"></i></button>
-                    <button onclick="moveItem(${index}, 1)" class="text-gray-400 hover:text-blue-500"><i class="fas fa-arrow-down"></i></button>
-                    <button onclick="deleteItem(${index})" class="text-red-300 hover:text-red-500 ml-1"><i class="fas fa-trash-alt text-xs"></i></button>
-                </td>`;
+                <td class="no-print text-center p-1 row-actions flex justify-end gap-1"><button onclick="moveItem(${index}, -1)" class="text-gray-400 hover:text-blue-500"><i class="fas fa-arrow-up"></i></button><button onclick="moveItem(${index}, 1)" class="text-gray-400 hover:text-blue-500"><i class="fas fa-arrow-down"></i></button><button onclick="deleteItem(${index})" class="text-red-300 hover:text-red-500 ml-1"><i class="fas fa-trash-alt text-xs"></i></button></td>`;
                 tbody.appendChild(tr);
             }); 
             recalcTotals();
         }
 
         function updateItemName(index, val) { items[index].name = val; }
-        
-        function handleRowInput(index, field, value) {
-            items[index][field] = value; 
-            
-            const q = parseFloat(items[index].qty) || 0;
-            const p = parseFloat(items[index].price) || 0;
-            const d = parseFloat(items[index].days) || 1;
-            const newRowTotal = q * p * d;
-            
-            const span = document.getElementById(`item-total-${index}`);
-            if(span) span.innerText = newRowTotal;
-            
-            recalcTotals(); 
-        }
+        function handleRowInput(index, field, value) { items[index][field] = value; const span = document.getElementById(`item-total-${index}`); if(span) span.innerText = (parseFloat(items[index].qty)||0) * (parseFloat(items[index].price)||0) * (parseFloat(items[index].days)||1); recalcTotals(); }
     </script>
 </body>
 </html>
