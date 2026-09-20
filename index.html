@@ -74,7 +74,7 @@
 
         /* === PRINT STYLES === */
         @media print {
-            @page { size: A4; margin: 5mm; }
+            @page { size: A4; margin: 10mm 5mm 15mm 5mm; }
             
             html, body { 
                 height: auto !important; 
@@ -85,7 +85,8 @@
                 background: white !important; 
                 font-family: 'Noto Sans Devanagari', sans-serif !important; 
                 color: black !important; 
-                display: block !important; 
+                display: block !important;
+                counter-reset: page;
             }
             
             .no-print, #tab-nav, #settings-modal, #payment-modal, #mandap-modal, #toast, #btn-install, .fab-button, .gst-toggle-container, .discount-toggle-container, .payment-input-area, .row-actions, #add-buttons-container, #edit-mode-bar, .bg-gradient-to-r, .edit-btn-print, #new-item-input-row { display: none !important; }
@@ -163,6 +164,21 @@
             
             .print-footer { position: relative; width: 100%; text-align: left; font-size: 9pt; padding-bottom: 0; margin-top: 15px; color: black !important; clear: both; display: block !important; }
             .footer-note-text { color: #FF4B33 !important; font-weight: 700; font-size: 9pt; white-space: pre-wrap; }
+
+            /* Print Page Number Bottom Right */
+            .print-page-number {
+                display: block !important;
+                position: fixed;
+                bottom: 5mm;
+                right: 5mm;
+                font-size: 9pt;
+                font-weight: 800;
+                color: black !important;
+            }
+            .print-page-number::after {
+                counter-increment: page;
+                content: "Page " counter(page);
+            }
             
             .screen-only { display: none !important; }
             .print-only { display: inline-block !important; color: black !important; font-weight: 700; } 
@@ -172,7 +188,7 @@
             .invoice-mode .hide-on-invoice { display: none !important; }
             .hidden { display: none !important; }
         }
-        .show-print, .print-header-marathi, .print-separator { display: none; }
+        .show-print, .print-header-marathi, .print-separator, .print-page-number { display: none; }
         .screen-only { display: block; }
         .print-only { display: none; }
         
@@ -181,6 +197,8 @@
     </style>
 </head>
 <body class="text-gray-700 font-sans">
+
+    <div class="print-page-number"></div>
 
     <div id="toast" class="fixed top-5 left-1/2 transform -translate-x-1/2 bg-gray-900 text-white px-6 py-3 rounded-full shadow-2xl flex items-center gap-3 z-50 hidden transition-all duration-300 min-w-[280px] justify-center">
         <i id="toast-icon" class="fas fa-info-circle text-lg"></i><span id="toast-message" class="font-medium">Notification</span>
