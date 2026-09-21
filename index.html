@@ -99,10 +99,10 @@
             
             .title-main { font-size: 26pt; font-weight: 900; text-align: center; line-height: 1; margin-bottom: 5px; color: #FF4B33 !important; }
             
-            /* Header Grid */
+            /* Header Grid - ADJUSTED COLUMNS FOR FULL GST NUMBER */
             .header-grid {
                 display: grid;
-                grid-template-columns: 20% 60% 20%; 
+                grid-template-columns: 15% 55% 30%; 
                 font-size: 10pt;
                 font-weight: 700;
                 color: #FF4B33 !important;
@@ -335,13 +335,13 @@
 
                         <div></div>
                         <div class="h-center">गाडगे बाबा मार्केट, गाडगे नगर, अमरावती</div>
-                        <div class="h-right hide-on-quotation">GSTN NO 27BIWPB4912MIZS</div>
+                        <div class="h-right hide-on-quotation">GSTN NO 27BIWPB4912M1ZS</div>
                     </div>
                     
                     <div class="meta-box">
                         <div class="w-1/3 text-left">जा.क्र.: <span id="print-id-text-marathi">...</span></div>
                         <div class="w-1/3 text-center"><div class="doc-type-label" id="print-doc-type">इन्व्हॉइस</div></div>
-                        <div class="w-1/3 text-right">दिनांक: <span id="print-date-marathi">________________</span></div>
+                        <div class="w-1/3 text-right">दिनांक: <span id="print-date-marathi"></span></div>
                     </div>
                 </div>
 
@@ -359,6 +359,10 @@
                                 <span class="print-only font-bold text-sm whitespace-nowrap mr-2">Contact Number: </span>
                                 <span id="p-cust-phone-display" class="print-only font-bold text-sm min-w-[150px] inline-block"></span>
                                 <input type="number" id="cust-phone" class="w-full p-3 border border-gray-200 rounded-xl outline-none focus:border-primary font-medium text-sm input-hide-print">
+                            </div>
+                            <div class="relative group hide-print">
+                                <label class="absolute -top-2.5 left-3 bg-white px-1 text-xs font-bold text-gray-500 group-focus-within:text-primary transition-colors screen-only">Bill Date (दिनांक)</label>
+                                <input type="date" id="bill-date" class="w-full p-3 border border-gray-200 rounded-xl outline-none focus:border-primary font-medium text-sm input-hide-print">
                             </div>
                         </div>
                         <div class="print-col bg-yellow-50/50 p-4 rounded-xl border border-yellow-100 hide-print">
@@ -556,7 +560,7 @@
 
         window.onload = function() {
             document.getElementById('current-date').innerText = new Date().toLocaleString('en-GB');
-            document.getElementById('print-date-marathi').innerHTML = '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'; 
+            
             let savedUrl = localStorage.getItem('scriptUrl');
             if (!savedUrl && DEFAULT_SCRIPT_URL.trim() !== "") { localStorage.setItem('scriptUrl', DEFAULT_SCRIPT_URL); savedUrl = DEFAULT_SCRIPT_URL; }
             if (savedUrl) document.getElementById('script-url').value = savedUrl;
@@ -565,11 +569,13 @@
             if(storedItems) { globalDefaults = JSON.parse(storedItems); }
             initBillItems();
             
+            // Set initial dates
             const today = new Date().toISOString().split('T')[0];
             document.getElementById('start-date').value = today;
             document.getElementById('end-date').value = today;
-            updatePrintDates(); renderTableRows();
+            document.getElementById('bill-date').value = today;
             
+            updatePrintDates(); renderTableRows();
             fetchRecent();
             
             // Auto-suggestion list
@@ -647,10 +653,21 @@
         function preparePrint() {
             document.getElementById('p-cust-name-display').innerText = document.getElementById('cust-name').value;
             document.getElementById('p-cust-phone-display').innerText = document.getElementById('cust-phone').value;
+            
+            // Format Bill Date for header
+            const bDate = document.getElementById('bill-date').value;
+            if(bDate) {
+                const [y, m, d] = bDate.split('-');
+                document.getElementById('print-date-marathi').innerText = `${d}/${m}/${y}`;
+            } else {
+                document.getElementById('print-date-marathi').innerText = "________________";
+            }
+            
             const custName = document.getElementById('cust-name').value || "Bill";
             const dateStr = new Date().toISOString().split('T')[0];
             document.title = `${custName}_${dateStr}`;
             document.getElementById('print-footer-custom').innerText = document.getElementById('footer-text-input').value;
+            
             const hasMandap = items.some(i => i.type === 'MANDAP');
             const sep = document.getElementById('print-mandap-separator');
             if(hasMandap) sep.classList.add('visible'); else sep.classList.remove('visible');
@@ -748,7 +765,8 @@
                 name: custName, 
                 phone: document.getElementById('cust-phone').value, 
                 startDate: document.getElementById('start-date').value, 
-                endDate: document.getElementById('end-date').value, 
+                endDate: document.getElementById('end-date').value,
+                billDate: document.getElementById('bill-date').value, 
                 days: document.getElementById('total-days').innerText, 
                 details: finalDetailsString, 
                 subtotal: document.getElementById('subtotal').innerText, 
@@ -904,14 +922,29 @@
         async function submitPayment() { const amt = document.getElementById('modal-payment-amount').value; if(!amt) return showToast("Enter an amount", "error"); const btn = document.getElementById('btn-confirm-pay'); const orig = btn.innerHTML; btn.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i>'; btn.disabled = true; const url = localStorage.getItem('scriptUrl') || DEFAULT_SCRIPT_URL; try { await fetch(url, { method: 'POST', mode: 'no-cors', headers: {'Content-Type':'application/json'}, body: JSON.stringify({action: 'update_payment', row: currentPaymentRow, amount: amt}) }); showToast("Payment Added!", "success"); closePaymentModal(); setTimeout(fetchRecent, 1500); } catch(e) { showToast("Network Error", "error"); } finally { btn.innerHTML = orig; btn.disabled = false; } }
         async function deleteInvoice(rowIndex) { if(!confirm("Delete this invoice?")) return; const scriptUrl = localStorage.getItem('scriptUrl') || DEFAULT_SCRIPT_URL; try { await fetch(scriptUrl, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'delete', row: rowIndex }) }); showToast("Deleted!", "success"); setTimeout(() => fetchRecent(), 1500); } catch(e) { showToast("Delete failed", "error"); } }
 
-        // --- SAFE DATE FORMATTER (NEW: Fixes Date changing issue) ---
-        function safeLocalDate(dateStr) {
-            if(!dateStr) return "";
+        // --- NEW SAFE DATE PARSING LOGIC (Handles varying formats dynamically) ---
+        function parseDateString(dateStr) {
+            if (!dateStr) return "";
+            
+            // Check if it's already YYYY-MM-DD
+            if (typeof dateStr === 'string') {
+                if (/^\d{4}-\d{2}-\d{2}/.test(dateStr)) return dateStr.substring(0, 10);
+                
+                // Check if it's DD/MM/YYYY or DD-MM-YYYY format
+                const dmyMatch = dateStr.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
+                if (dmyMatch) {
+                    return `${dmyMatch[3]}-${dmyMatch[2].padStart(2, '0')}-${dmyMatch[1].padStart(2, '0')}`;
+                }
+            }
+
+            // Fallback for full timestamp objects (safely constructs local year-month-day without offset math)
             const d = new Date(dateStr);
-            if(isNaN(d.getTime())) return "";
-            // Adjusts for timezone offset so 'toISOString' picks the correct local day
-            const offset = d.getTimezoneOffset() * 60000;
-            return new Date(d.getTime() - offset).toISOString().split('T')[0];
+            if (isNaN(d.getTime())) return "";
+            
+            const year = d.getFullYear();
+            const month = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
         }
 
         async function editInvoice(rowIndex, dataStr) {
@@ -919,10 +952,13 @@
             document.getElementById('edit-mode-bar').classList.remove('hidden');
             document.getElementById('cust-name').value = data.name; document.getElementById('cust-phone').value = data.phone;
             
-            // --- FIX 4: Correct Date Parsing ---
+            // Re-apply robust date parsing
             try { 
-                document.getElementById('start-date').value = safeLocalDate(data.startDate); 
-                document.getElementById('end-date').value = safeLocalDate(data.endDate); 
+                document.getElementById('start-date').value = parseDateString(data.startDate); 
+                document.getElementById('end-date').value = parseDateString(data.endDate); 
+                
+                const parsedBillDate = parseDateString(data.date);
+                document.getElementById('bill-date').value = parsedBillDate ? parsedBillDate : new Date().toISOString().split('T')[0];
             } catch(e) {}
             
             calcDays(); items = [];
@@ -940,7 +976,7 @@
             
             items.sort((a,b) => (a.type === 'MANDAP' ? -1 : 1));
             
-            // --- Restore GST/Discount State ---
+            // Restore GST/Discount State
             const hasGst = parseFloat(data.cgst) > 0;
             document.getElementById('gst-toggle').checked = hasGst;
             
@@ -961,7 +997,27 @@
             else { document.documentElement.classList.add('invoice-mode'); document.documentElement.classList.remove('quotation-mode'); }
         }
         
-        function exitEditMode() { editingRowIndex = null; document.getElementById('edit-mode-bar').classList.add('hidden'); document.getElementById('cust-name').value = ""; document.getElementById('cust-phone').value = ""; document.getElementById('discount-amount').value = ""; document.getElementById('discount-toggle').checked = false; document.getElementById('discount-row').classList.add('hidden'); items = []; initBillItems(); renderTableRows(); document.getElementById('paid-amount').value = ''; showToast("Edit cancelled", "info"); }
+        function exitEditMode() { 
+            editingRowIndex = null; 
+            document.getElementById('edit-mode-bar').classList.add('hidden'); 
+            document.getElementById('cust-name').value = ""; 
+            document.getElementById('cust-phone').value = ""; 
+            document.getElementById('discount-amount').value = ""; 
+            document.getElementById('discount-toggle').checked = false; 
+            document.getElementById('discount-row').classList.add('hidden'); 
+            
+            // Reset dates on clear
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('start-date').value = today;
+            document.getElementById('end-date').value = today;
+            document.getElementById('bill-date').value = today;
+            
+            items = []; 
+            initBillItems(); 
+            renderTableRows(); 
+            document.getElementById('paid-amount').value = ''; 
+            showToast("Edit cancelled", "info"); 
+        }
 
         function recalcTotals() {
             const subtotal = items.reduce((sum, item) => sum + ((parseFloat(item.qty) || 0) * (parseFloat(item.price) || 0) * (parseFloat(item.days) || 1)), 0);
@@ -973,7 +1029,7 @@
             if (isGstEnabled) { taxRows.classList.remove('hidden'); cgstAmt = Math.round((subtotal * 9) / 100); sgstAmt = Math.round((subtotal * 9) / 100); } else { taxRows.classList.add('hidden'); }
             document.getElementById('cgst-amt').innerText = cgstAmt; document.getElementById('sgst-amt').innerText = sgstAmt;
             
-            // --- FIX 3: Discount Calculation ---
+            // Discount Calculation
             const isDiscountEnabled = document.getElementById('discount-toggle').checked;
             const discountAmt = isDiscountEnabled ? (parseFloat(document.getElementById('discount-amount').value) || 0) : 0;
             
