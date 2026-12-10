@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bichayt-shop-v15'; // Bump version
+const CACHE_NAME = 'bichayt-shop-v16'; // Bump version
 const ASSETS = [
   './',
   './index.html',
